@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skills & Trajectory | System Overview</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%2338bdf8%22>_</text></svg>">
+    <style>
+        /* Specific Layout for Skills Page */
+        .skills-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 40px;
+            margin-bottom: 60px;
+            align-items: start;
+        }
+
+        /* Left Column: Certifications & Skills */
+        .certs-column {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 35px;
+            position: sticky;
+            top: 100px;
+        }
+
+        .cert-section-title {
+            color: var(--neon-blue);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            padding-bottom: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        .skills-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 30px 0;
+        }
+
+        .skills-list li {
+            margin-bottom: 10px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .skills-list li::before {
+            content: ">";
+            color: var(--neon-green);
+            margin-right: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: bold;
+        }
+
+        .badge-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .cert-badge {
+            background: rgba(56, 189, 248, 0.05);
+            color: var(--neon-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-left: 3px solid var(--neon-blue);
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .cert-badge:hover {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--neon-blue);
+            transform: translateX(5px);
+        }
+
+        /* Right Column: Project Progress (Timeline) */
+        .projects-column {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            position: relative;
+        }
+
+        /* Decorative timeline line behind the cards */
+        .projects-column::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            bottom: 20px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--neon-blue), var(--neon-green), var(--neon-yellow));
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .timeline-card {
+            position: relative;
+            z-index: 1;
+            margin-left: 50px;
+        }
+
+        /* Timeline Dot */
+        .timeline-card::before {
+            content: '';
+            position: absolute;
+            left: -37px; /* Position exactly over the timeline line */
+            top: 40px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--bg-color);
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-card:hover::before {
+            background: var(--text-main);
+            transform: scale(1.2);
+        }
+
+        .card-level-1 { border-color: rgba(56, 189, 248, 0.4); }
+        .card-level-1::before { border: 2px solid var(--neon-blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+        
+        .card-level-2 { border-color: rgba(74, 222, 128, 0.4); }
+        .card-level-2::before { border: 2px solid var(--neon-green); box-shadow: 0 0 10px rgba(74, 222, 128, 0.5); }
+        
+        .card-level-3 { border-color: rgba(250, 204, 21, 0.5); box-shadow: 0 0 15px rgba(250, 204, 21, 0.05); }
+        .card-level-3::before { border: 2px solid var(--neon-yellow); box-shadow: 0 0 10px rgba(250, 204, 21, 0.5); }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tech-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            .skills-layout { grid-template-columns: 1fr; }
+            .certs-column { position: static; }
+            .projects-column::before { display: none; }
+            .timeline-card { margin-left: 0; }
+            .timeline-card::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hintergrund Animation -->
+<canvas id="network-canvas"></canvas>
+
+<!-- === TOP NAVIGATION BAR === -->
+<nav class="navbar">
+    <div class="nav-container">
+        
+        <!-- LOGO (Top Left) -->
+        <a href="index.html" class="nav-logo">
+            <span style="color: var(--neon-blue)">&lt;</span>
+            ZBIGNIEW_SMIERZCHALA
+            <span style="color: var(--neon-blue)">/&gt;</span>
+        </a>
+
+        <!-- MENU LINKS (Top Right) -->
+        <ul class="nav-links">
+            <li><a href="index.html">_home</a></li>
+            <li><a href="skills.html">_tech_skills</a></li>
+            <li><a href="profil.html">_profil (DE)</a></li>
+            <li><a href="articles.html">_legacy_archive</a></li>
+            
+            <!-- NEW NEWS BUTTON -->
+            <li><a href="./deployments/deployments.html">_deployments</a></li>
+
+            <!-- LINKEDIN BUTTON -->
+            <li>
+                <a href="https://www.linkedin.com/in/zbigniew-smierzchala/" target="_blank" class="nav-btn-linkedin">
+                    <span>LI_PROFILE</span> ↗
+                </a>
+            </li>
+        </ul>
+    </div>
+</nav>
+<canvas id="network-canvas"></canvas>
+
+<div class="container">
+    
+    <!-- HEADER -->
+    <header class="archive-header">
+        <h1>Skills & Trajectory</h1>
+        <span class="archive-meta">> SYSTEM_READ // EVOLUTION_OF_CODE...</span>
+        <p style="color: var(--text-muted); margin-top: 15px; max-width: 600px;">
+            A log of my technical evolution, certifications, and project milestones outlining the progression from simple front-end components to robust, data-driven full-stack applications.
+        </p>
+    </header>
+
+    <!-- GRID FÜR DIE SKILLS / PROJEKTE -->
+    <div class="skills-layout">
+        
+        <!-- LEFT: Skills & Certifications -->
+        <aside class="certs-column">
+            <h2 class="cert-section-title">_CERTIFICATIONS</h2>
+            <div class="badge-container">
+                <!-- Replace with your actual certifications -->
+              
+                <div class="cert-badge">SAP Digital Transformation Curriculum</div>
+                <div class="cert-badge">Process Mining,- Modelling and - Automation (RPA)</div>
+                <div class="cert-badge">Cloud Computing , Data Analytics, Security</div>
+            </div>
+
+            <h2 class="cert-section-title">_TECHNICAL_SKILLS</h2>
+            <ul class="skills-list">
+                <li>HTML / Vanilla CSS</li>
+                <li>JavaScript / TypeScript</li>
+                <li>PHP & MySQL</li>
+                <li>System Architecture & Design</li>
+                <li>Data Binding & APIs</li>
+            </ul>
+
+            <h2 class="cert-section-title">_FRAMEWORKS_&_TOOLS</h2>
+            <ul class="skills-list">
+                <li>Git & GitHub version control</li>
+                <li>Visual Studio Code</li>
+                <li>Tailwind CSS</li>
+                <li>IONOS Hosting & Linux CLI</li>
+            </ul>
+        </aside>
+
+        <!-- RIGHT: Project Progress Cards -->
+        <main class="projects-column">
+            
+            <!-- Level 1: Simple Page HTML/CSS -->
+            <div class="card timeline-card card-level-1">
+                <div class="card-content">
+                    <div class="project-header">
+                        <span class="project-title">PHASE 01: Static Foundations</span>
+                        <span class="status-tag" style="color: var(--neon-blue); border-color: var(--neon-blue);">LEVEL 1</span>
+                    </div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--neon-blue); margin-bottom: 15px;">
+                        // BASIC_LAYOUTS
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">
+                        My initial steps into modern web development. Focusing on structuring documents correctly, responsive design principles, and building clean interfaces using foundational front-end languages without relying entirely on frameworks.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">HTML5</span>
+                        <span class="tech-badge">Vanilla CSS</span>
+                        <span class="tech-badge">Responsive Grid</span>
+                    </div>
+                </div>
+                <a href="https://sc-boeblingen.de/" target="_blank" class="btn-terminal" style="text-align: center;">[ VIEW_PROJECT ]</a>
+            </div>
+
+            <!-- Level 2: Registration Form + Maps + JS + DB -->
+            <div class="card timeline-card card-level-2">
+                <div class="card-content">
+                    <div class="project-header">
+                        <span class="project-title" style="color: #fff;">PHASE 02: Dynamic Integrations</span>
+                        <span class="status-tag" style="color: var(--neon-green); border-color: var(--neon-green);">LEVEL 2</span>
+                    </div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--neon-green); margin-bottom: 15px;">
+                        // ALGORITHMS_&_APIS
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">
+                        Moving beyond static pages, I introduced user input handling and interactive capabilities. This involved processing registration forms, integrating the Google Maps API for mapping locations, and server-side logic to persist and retrieve user data securely from a database.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">JavaScript</span>
+                        <span class="tech-badge">PHP</span>
+                        <span class="tech-badge">MySQL Database</span>
+                        <span class="tech-badge">Google Maps API</span>
+                    </div>
+                </div>
+                <a href="https://boeblinger-open.de/" target="_blank" class="btn-terminal" style="text-align: center;">[ VIEW_PROJECT ]</a>
+            </div>
+
+            <!-- Level 3: Full App w/ Front + Backend -->
+            <div class="card timeline-card card-level-3">
+                <div class="card-content">
+                    <div class="project-header">
+                        <span class="project-title" style="color: #fff;">PHASE 03: Full-Stack Architecture</span>
+                        <span class="status-tag" style="color: var(--neon-yellow); border-color: var(--neon-yellow);">LEVEL 3</span>
+                    </div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--neon-yellow); margin-bottom: 15px;">
+                        // COMPLETE_SYSTEM_DEPLOYMENT
+                    </div>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">
+                        Engineering sophisticated business logic into self-contained applications. Implementing secure front-end dashboards aligned with protected back-end admin panels, complex relational database schemas, state management, role-based access control, and deploying straight to production.
+                    </p>
+                    <div class="tech-stack">
+                        <span class="tech-badge">Advanced PHP MVC Pattern</span>
+                        <span class="tech-badge">Authentication & Security</span>
+                        <span class="tech-badge">Tailwind CSS</span>
+                        <span class="tech-badge">IONOS Production Deployment</span>
+                    </div>
+                </div>
+                <a href="https://zbigniewsmierzchala.github.io/irrationality_app/" target="_blank" class="btn-terminal" style="text-align: center;">[ VIEW_APP ]</a>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- === FOOTER === -->
+<footer class="footer">
+    <div class="footer-container">
+        
+        <!-- Legal Links (Pflichtangaben) -->
+        <div class="footer-legal">
+            <a href="impressum.html">Impressum</a>
+            <span class="separator">|</span>
+            <a href="datenschutz.html">Datenschutz</a>
+        </div>
+
+        <!-- Copyright & Hosting Info -->
+        <div class="footer-copy">
+            &copy; <span id="year"></span> <span style="color: var(--text-main);">../ZBIGNIEW_SMIERZCHALA</span>. 
+           
+        </div>
+        <br>
+       
+    </div>
+</footer>
+
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // BACKGROUND SCRIPT
+    const canvas = document.getElementById('network-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles =[];
+
+    function resize() { 
+        canvas.width = window.innerWidth; 
+        canvas.height = window.innerHeight; 
+    }
+    
+    function init() {
+        resize();
+        particles =[];
+        const particleCount = Math.floor(window.innerWidth / 15);
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.15, 
+                vy: (Math.random() - 0.5) * 0.15,
+                size: Math.random() * 2 + 0.5
+            });
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.4)"; 
+        
+        particles.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+            if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            for (let j = i + 1; j < particles.length; j++) {
+                let p2 = particles[j];
+                let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                if(dist < 140) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 - dist/1000})`; 
+                    ctx.lineWidth = 0.6;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+            }
+        });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+</script>
+
+</body>
+</html>
