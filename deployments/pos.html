@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study | Club POS System (Vereinskasse)</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<canvas id="network-canvas"></canvas>
+
+<div class="container">
+    
+    <!-- BACK BUTTON -->
+    <a href="../index.html" class="back-link"> <span style="text-decoration: underline; margin-left: 5px;">RETURN_TO_MAIN_SYSTEM</span></a>
+
+    <header class="archive-header">
+        <h1>CLUB_POS_SYSTEM_V0001</h1>
+        <span class="archive-meta"></span>
+    </header>
+<main>
+
+<div class="card">
+    <div class="card-content">
+        <h2>01_CASE STUDY: Offline Club Event POS (Vereinskasse)</h2>
+        <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px;">
+            Replacing manual paper tally sheets and fragile cloud cash registers with a zero-latency, offline-first POS system.
+        </p>
+        <div style="margin-bottom: 15px; line-height: 1.5;">
+            <strong>The Challenge:</strong> 
+            Local sports club festivals and outdoor events often lack reliable internet connectivity, while volunteers operate under high pressure in bright daylight. Commercial POS terminals are costly, over-engineered, and introduce unnecessary failure points.
+        </div>
+        <ul style="line-height: 1.6;">
+            <li><strong>Zero-Dependency & Offline-First:</strong> Runs 100% locally on a standard laptop without any internet connection.</li>
+            <li><strong>Daylight-Optimized UI:</strong> High-contrast color coding and oversized touch/click targets tailored for fast-paced outdoor counter operations.</li>
+            <li><strong>Automated Ticketing:</strong> Instant generation and cutting of individual item vouchers (drinks, food, deposit) to streamline kitchen and bar handoffs.</li>
+        </ul>
+    </div>
+</div>
+
+<div style="display: flex; gap: 15px; margin-top: 20px; filter: grayscale(100%); opacity: 0.6; flex-wrap: wrap;">
+    <span>HTML5</span> | <span>Tailwind CSS v4</span> | <span>Vanilla JS</span> | <span>Docker</span> | <span>Edge Kiosk Mode</span> | <span>ESC/POS Thermal Print</span>
+</div>
+
+<div class="card">
+    <div class="card-content">
+        <h2>02_SYSTEM_ARCHITECTURE: Containerized Kiosk Stack</h2>
+        <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px;">
+            A self-contained, plug-and-play architecture engineered for instant deployment by non-technical volunteers.
+        </p>
+        <ul style="margin-top: 15px; line-height: 1.6;">
+            <li><strong>Frontend & Print Engine:</strong> Lightweight HTML5, locally compiled Tailwind CSS, and Vanilla JS featuring custom <code>@media print</code> CSS rules calibrated for 80mm thermal printers (Munbyn POS-80C).</li>
+            <li><strong>Containerized Runtime:</strong> Packaged as an isolated Docker container for consistent, reproducible execution across Windows host machines.</li>
+            <li><strong>One-Click Kiosk Automation:</strong> Custom Windows batch scripts (<code>.bat</code>) handle container lifecycle management (start/stop) and launch Microsoft Edge in an isolated profile with <code>--app</code> and <code>--kiosk-printing</code> flags—bypassing browser print dialogs completely.</li>
+        </ul>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-content">
+        <h2>03_DEPLOYMENT_IMPACT</h2>
+        <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px;">
+            Proven field reliability during live club operations (Heckengäutag / FSV Deufringen).
+        </p>
+        <p style="line-height: 1.5; margin-bottom: 15px;">
+            Built to eliminate queue bottlenecks at checkout while maintaining complete financial transparency for club treasurers.
+        </p>
+        <ul style="line-height: 1.6;">
+            <li><strong>Sub-Second Receipt Printing:</strong> Silent background printing outputs individual 72×30mm item vouchers immediately upon checkout, minimizing paper waste and maximizing legibility.</li>
+            <li><strong>Local Revenue Auditing:</strong> Every transaction is automatically timestamped and persisted in <code>localStorage</code> without external database overhead.</li>
+            <li><strong>One-Click CSV Reconciliation:</strong> Built-in UTF-8 BOM CSV export generates instant Excel-ready end-of-shift sales reports for cash drawer balancing.</li>
+            <li><strong>Foolproof Operation:</strong> Simplified control layout removes accidental data-reset hazards while keeping order cancellation and export immediately accessible.</li>
+        </ul>
+    </div>
+</div>
+
+</main>
+
+<!-- SAME BACKGROUND SCRIPT FOR CONTINUITY -->
+<script>
+    const canvas = document.getElementById('network-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resize() { 
+        canvas.width = window.innerWidth; 
+        canvas.height = window.innerHeight; 
+    }
+    
+    function init() {
+        resize();
+        particles = [];
+        const particleCount = Math.floor(window.innerWidth / 15);
+        
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.15, 
+                vy: (Math.random() - 0.5) * 0.15,
+                size: Math.random() * 2 + 0.5
+            });
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.4)"; 
+        
+        particles.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+            if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            
+            for (let j = i + 1; j < particles.length; j++) {
+                let p2 = particles[j];
+                let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                if(dist < 140) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${0.15 - dist/1000})`; 
+                    ctx.lineWidth = 0.6;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+            }
+        });
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+</script>
+<div style="margin-top: 50px; padding-top: 20px; border-top: 1px dashed #334155; text-align: left;">
+    <a href="../index.html" class="archive-meta" style="text-decoration: none; font-weight: bold; cursor: pointer;">
+        > [RETURN_TO_MAIN_SYSTEM]
+    </a>
+    <p style="color: #475569; font-size: 0.75rem; font-family: monospace; margin-top: 10px;">
+        STATUS: SESSION_SAVED | CONNECTION_IDLE...
+    </p>
+</div>
+<!-- === FOOTER (German Legal Standards) === -->
+<footer class="footer">
+    <div class="footer-container">
+        
+        <!-- Legal Links (Pflichtangaben) -->
+        <div class="footer-legal">
+            <a href="../impressum.html">Impressum</a>
+            <span class="separator">|</span>
+            <a href="../datenschutz.html">Datenschutz</a>
+        </div>
+
+        <!-- Copyright & Hosting Info -->
+        <div class="footer-copy">
+            © <span id="year"></span> <span style="color: var(--text-main);">ZBIGNIEW SMIERZCHALA</span>. 
+            Hosted in Germany (ISO 27001).
+        </div>
+
+    </div>
+</footer>
+
+<!-- Auto-Update Year Script -->
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
