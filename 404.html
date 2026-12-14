@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="./images/zbigniew.png" type="image/x-icon">
+    <title>404 // KERNEL_PANIC | Strategy to Code</title>
+    <link rel="stylesheet" href="./css/style.css">
+
+    <style>
+        :root {
+            --crash-red: #ef4444;
+            --crash-amber: #f59e0b;
+            --crash-cyan: #38bdf8;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Subtle CRT scanline overlay */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.28) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 900;
+            animation: scanlineFlicker 6s infinite;
+        }
+
+        @keyframes scanlineFlicker {
+            0%, 96%, 100% { opacity: 0.45; }
+            97% { opacity: 0.85; transform: translateX(-2px); }
+            98% { opacity: 0.2; transform: translateX(2px); }
+        }
+
+        .crash-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .panic-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--crash-red);
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            padding: 6px 14px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+            animation: alertPulse 1.5s infinite;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { border-color: rgba(239, 68, 68, 0.8); box-shadow: 0 0 15px rgba(239, 68, 68, 0.25); }
+            50% { border-color: rgba(239, 68, 68, 0.2); box-shadow: 0 0 4px rgba(239, 68, 68, 0.05); }
+        }
+
+        /* Glitch 404 Headline */
+        .glitch-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(4.5rem, 14vw, 8.5rem);
+            font-weight: 800;
+            line-height: 1;
+            color: #f8fafc;
+            position: relative;
+            display: inline-block;
+            letter-spacing: -2px;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+            animation: screenJolt 4s infinite;
+        }
+
+        .glitch-code::before,
+        .glitch-code::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        .glitch-code::before {
+            left: 3px;
+            text-shadow: -2px 0 var(--crash-red);
+            clip-path: inset(0 0 0 0);
+            animation: glitchSliceTop 2.5s infinite linear alternate-reverse;
+        }
+
+        .glitch-code::after {
+            left: -3px;
+            text-shadow: 2px 0 var(--crash-cyan);
+            clip-path: inset(0 0 0 0);
+            animation: glitchSliceBottom 1.8s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitchSliceTop {
+            0% { clip-path: inset(12% 0 75% 0); transform: translate(-2px, 0); }
+            20% { clip-path: inset(65% 0 15% 0); transform: translate(3px, 0); }
+            40% { clip-path: inset(35% 0 45% 0); transform: translate(-3px, 0); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translate(2px, 0); }
+            80% { clip-path: inset(5% 0 82% 0); transform: translate(-1px, 0); }
+            100% { clip-path: inset(48% 0 32% 0); transform: translate(2px, 0); }
+        }
+
+        @keyframes glitchSliceBottom {
+            0% { clip-path: inset(70% 0 10% 0); transform: translate(2px, 0); }
+            25% { clip-path: inset(15% 0 68% 0); transform: translate(-3px, 0); }
+            50% { clip-path: inset(52% 0 28% 0); transform: translate(3px, 0); }
+            75% { clip-path: inset(8% 0 78% 0); transform: translate(-2px, 0); }
+            100% { clip-path: inset(60% 0 20% 0); transform: translate(1px, 0); }
+        }
+
+        @keyframes screenJolt {
+            0%, 92%, 95%, 100% { transform: skewX(0deg); }
+            93% { transform: skewX(-8deg) translateX(4px); }
+            94% { transform: skewX(6deg) translateX(-4px); }
+        }
+
+        /* Terminal Crash Dump Box */
+        .crash-terminal {
+            background: rgba(10, 15, 28, 0.88);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 6px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(239, 68, 68, 0.06);
+            margin-top: 25px;
+            overflow: hidden;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .terminal-bar {
+            background: rgba(239, 68, 68, 0.14);
+            border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: #fca5a5;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 7px;
+        }
+        .terminal-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-red { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+        .dot-amber { background: #f59e0b; }
+        .dot-dim { background: #475569; }
+
+        .terminal-body {
+            padding: 20px;
+            font-size: 0.85rem;
+            line-height: 1.65;
+            color: #cbd5e1;
+            max-height: 270px;
+            overflow-y: auto;
+        }
+
+        .log-err { color: #ef4444; font-weight: bold; }
+        .log-warn { color: #f59e0b; }
+        .log-hex { color: #64748b; font-size: 0.78rem; }
+        .log-ok { color: #10b981; }
+        .log-path { color: #38bdf8; word-break: break-all; }
+
+        .crash-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 28px;
+        }
+
+        .btn-reboot {
+            border-color: var(--crash-red) !important;
+            color: #fecaca !important;
+            background: rgba(239, 68, 68, 0.12) !important;
+        }
+        .btn-reboot:hover {
+            background: var(--crash-red) !important;
+            color: #0f172a !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.5) !important;
+        }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<canvas id="network-canvas"></canvas>
+
+<div class="container crash-wrapper">
+    <div>
+        <div class="panic-banner">
+            <span>[!]</span>
+            <span>CRITICAL_EXCEPTION // KERNEL_PANIC: ROUTE_NOT_FOUND</span>
+        </div>
+
+        <h1 class="glitch-code" data-text="404">404</h1>
+
+        <h2 style="margin-top: 5px; font-size: 1.5rem;">
+            Segmentation Fault in Navigation Pointer.
+        </h2>
+        <p style="color: #94a3b8; max-width: 650px; margin-top: 10px;">
+            The requested node does not exist, has been deprecated during refactoring, or was moved to another sector.
+        </p>
+
+        <!-- LIVE SYSTEM CRASH DUMP -->
+        <div class="crash-terminal">
+            <div class="terminal-bar">
+                <div class="terminal-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-amber"></span>
+                    <span class="dot-dim"></span>
+                </div>
+                <span>/var/log/syslog — core_dump.bin</span>
+                <span>PID: 4040</span>
+            </div>
+            <div class="terminal-body" id="crash-log"></div>
+        </div>
+
+        <!-- RECOVERY ACTIONS -->
+        <div class="crash-actions">
+            <a href="./index.html" class="btn-terminal btn-reboot">[ REBOOT_TO_ROOT ]</a>
+            <a href="./deployments/deployments.html" class="btn-terminal">[ ACCESS_DEPLOYMENTS ]</a>
+            <a href="javascript:history.back()" class="btn-terminal">[ <- PREVIOUS_STATE ]</a>
+        </div>
+    </div>
+</div>
+
+<!-- STREAMING KERNEL PANIC LOG SCRIPT -->
+<script>
+    const logContainer = document.getElementById('crash-log');
+    const badPath = window.location.pathname || '/unknown_sector';
+
+    const logLines = [
+        { text: `> RESOLVING_TARGET: <span class="log-path">${badPath}</span>`, delay: 120 },
+        { text: `<span class="log-err">[ERR 0x00000404]</span> NULL_POINTER_DEREFERENCE at memory address 0x7FFE8A90404`, delay: 280 },
+        { text: `<span class="log-warn">[WARN]</span> Attempting fallback lookup in legacy_archive... FAILED`, delay: 480 },
+        { text: `<span class="log-hex">STACK_TRACE: 0x0041F2 [router.resolve] -> 0x0089C1 [vfs_lookup] -> 0x000000 [HALT]</span>`, delay: 650 },
+        { text: `<span class="log-hex">DUMP: 45 52 52 4F 52 5F 34 30 34 20 4E 4F 54 5F 46 4F 55 4E 44 00</span>`, delay: 800 },
+        { text: `<span class="log-warn">[SYS]</span> Neural mesh destabilized. Isolating corrupted node...`, delay: 1050 },
+        { text: `<span class="log-ok">[RECOVERY_READY]</span> System safe for manual reboot. Select target vector below.<span style="animation:blink 1s infinite">_</span>`, delay: 1350 }
+    ];
+
+    logLines.forEach(line => {
+        setTimeout(() => {
+            const div = document.createElement('div');
+            div.innerHTML = line.text;
+            logContainer.appendChild(div);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }, line.delay);
+    });
+</script>
+
+<!-- CORRUPTED NEURAL NETWORK SCRIPT (CRASH MODE) -->
+<script>
+    const canvas = document.getElementById('network-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let glitchBurst = 0;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+
+    function init() {
+        resize();
+        particles = [];
+        const particleCount = Math.floor(window.innerWidth / 14);
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.9,
+                vy: (Math.random() - 0.5) * 0.9,
+                size: Math.random() * 2.5 + 0.5,
+                corrupted: Math.random() > 0.35
+            });
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (Math.random() < 0.03) glitchBurst = 8;
+        if (glitchBurst > 0) glitchBurst--;
+
+        particles.forEach((p, i) => {
+            const speedMult = glitchBurst > 0 ? 4 : 1;
+            p.x += p.vx * speedMult;
+            p.y += p.vy * speedMult;
+
+            if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+            ctx.fillStyle = p.corrupted
+                ? "rgba(239, 68, 68, 0.85)"
+                : "rgba(56, 189, 248, 0.65)";
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+                let p2 = particles[j];
+                let dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+
+                if (dist < 135 && Math.random() > 0.08) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = p.corrupted
+                        ? `rgba(239, 68, 68, ${0.2 - dist / 800})`
+                        : `rgba(56, 189, 248, ${0.14 - dist / 1000})`;
+                    ctx.lineWidth = glitchBurst > 0 ? 1.1 : 0.6;
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+            }
+        });
+
+        if (glitchBurst > 0) {
+            ctx.font = "11px 'JetBrains Mono', monospace";
+            ctx.fillStyle = "rgba(239, 68, 68, 0.55)";
+            ctx.fillText(
+                "0x" + Math.floor(Math.random() * 0xFFFFFF).toString(16).toUpperCase(),
+                Math.random() * canvas.width,
+                Math.random() * canvas.height
+            );
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', init);
+    init();
+    animate();
+</script>
+
+</body>
+</html>
