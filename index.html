@@ -4,13 +4,87 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta property="og:title" content="Strategy to Code – The Pivot">
-<meta property="og:description" content="From strategist to citizen developer. Documenting my journey into coding and AI-assisted development.">
-<meta property="og:url" content="https://zsmi.eu/">
-<meta property="og:type" content="website">
-<link rel="icon" href="images/zbigniew.png" type="image/x-icon">
-<title>Strategy to Code | The Pivot</title>
-<link rel="stylesheet" href="css/style.css">
+    <meta property="og:description" content="From strategist to citizen developer. Documenting my journey into coding and AI-assisted development.">
+    <meta property="og:url" content="https://zsmi.eu/">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="images/zbigniew.png" type="image/x-icon">
+    <title>Strategy to Code | The Pivot</title>
+    <link rel="stylesheet" href="css/style.css">
 
+    <!-- MOBILE NAVIGATION STYLES (Move to css/style.css to share across all pages) -->
+    <style>
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 28px;
+            height: 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 1001;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background-color: var(--neon-blue, #38bdf8);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* Animate hamburger into an 'X' when active */
+        .nav-toggle.active span:nth-child(1) {
+            transform: translateY(9px) rotate(45deg);
+        }
+        .nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+        .nav-toggle.active span:nth-child(3) {
+            transform: translateY(-9px) rotate(-45deg);
+        }
+
+        @media (max-width: 900px) {
+            .nav-container {
+                position: relative;
+            }
+
+            .nav-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(15, 23, 42, 0.97);
+                backdrop-filter: blur(10px);
+                border-bottom: 1px solid var(--neon-blue, #38bdf8);
+                padding: 20px;
+                gap: 16px;
+                text-align: center;
+                z-index: 1000;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                width: 100%;
+            }
+
+            .nav-links a {
+                display: block;
+                padding: 8px 0;
+            }
+        }
+    </style>
 </head>
 <body>
 <!-- === TOP NAVIGATION BAR === -->
@@ -19,13 +93,20 @@
         
         <!-- LOGO (Top Left) -->
         <a href="index.html" class="nav-logo">
-            <span style="color: var(--neon-blue)">&lt;</span>
+            <span style="color: var(--neon-blue)"><</span>
             ZBIGNIEW_SMIERZCHALA
-            <span style="color: var(--neon-blue)">/&gt;</span>
+            <span style="color: var(--neon-blue)">/></span>
         </a>
 
+        <!-- HAMBURGER BUTTON (Mobile Only) -->
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
         <!-- MENU LINKS (Top Right) -->
-        <ul class="nav-links">
+        <ul class="nav-links" id="nav-links">
             <li><a href="index.html">_home</a></li>
             <li><a href="profil.html">_profil (DE)</a></li>
             <li><a href="skills.html">_tech_skills</a></li>
@@ -100,9 +181,8 @@
                 </p>
                 <ul>
                     <li><strong>AI & Knowledge Systems:</strong> Local LLMs (Ollama), Retrieval-Augmented Generation (RAG), PrivateGPT</li>
-<li><strong>Application Development:</strong> HTML, CSS, JavaScript,PHP,Python </li>
-<li><strong>Infrastructure & DevOps:</strong> Linux Server Administration, Virtualization (VMware), Git-Based Deployment</li>
-
+                    <li><strong>Application Development:</strong> HTML, CSS, JavaScript,PHP,Python </li>
+                    <li><strong>Infrastructure & DevOps:</strong> Linux Server Administration, Virtualization (VMware), Git-Based Deployment</li>
                 </ul>
             <p style="font-size: 0.8rem; color: #10b981; margin-top: 20px;">
                 STATUS: COMPILING... | ACTIVE_DEVELOPMENT
@@ -188,6 +268,27 @@
 
 </div>
 
+<!-- MOBILE NAVIGATION SCRIPT -->
+<script>
+    const navToggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    navToggle.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('active');
+        navToggle.classList.toggle('active');
+        navToggle.setAttribute('aria-expanded', isOpen);
+    });
+
+    // Close mobile menu when a link is clicked
+    navLinks.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            navLinks.classList.remove('active');
+            navToggle.classList.remove('active');
+            navToggle.setAttribute('aria-expanded', 'false');
+        });
+    });
+</script>
+
 <!-- NEURAL NETWORK SCRIPT -->
 <script>
     const canvas = document.getElementById('network-canvas');
@@ -266,7 +367,7 @@
 
         <!-- Copyright & Hosting Info -->
         <div class="footer-copy">
-            &copy; <span id="year"></span> <span style="color: var(--text-main);">../ZBIGNIEW_SMIERZCHALA</span>. 
+            © <span id="year"></span> <span style="color: var(--text-main);">../ZBIGNIEW_SMIERZCHALA</span>. 
             Hosted on GitHub Pages.
         </div>
         <br>
@@ -275,7 +376,6 @@
    <!-- === GOATCOUNTER VISITOR DISPLAY === -->
 
 <!-- 1. TRACKING (Unsichtbar) -->
-<!-- Ersetze 'DEIN_CODE' durch deinen GoatCounter-Namen -->
 <script data-goatcounter="https://zsmi.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 
@@ -290,10 +390,7 @@
 
 <!-- 3. LOGIC SCRIPT -->
 <script>
-    // --- KONFIGURATION ---
-    var goatUser = 'zsmi'; // Hier DEINEN Namen eintragen (z.B. 'jens-strategy')
-    // ---------------------
-    // Wir fragen die Statistik für die Startseite ('/') ab
+    var goatUser = 'zsmi';
     var requestUrl = 'https://' + goatUser + '.goatcounter.com/counter//.json';
 
     fetch(requestUrl)
@@ -304,19 +401,15 @@
             return response.json();
         })
         .then(data => {
-            // Zahl formatieren (z.B. 1.050 statt 1050)
             var count = new Intl.NumberFormat('de-DE').format(data.count);
-            // Zahl in die Seite schreiben
             var el = document.getElementById('stats-number');
             el.innerText = count;
-            // Kleiner Glow-Effekt wenn geladen
             el.style.textShadow = "0 0 8px rgba(74, 222, 128, 0.6)";
         })
         .catch(error => {
             console.error("GoatCounter Error:", error);
-            // Falls es fehlschlägt (z.B. AdBlocker oder Settings privat)
             document.getElementById('stats-number').innerText = "N/A";
-            document.getElementById('stats-number').style.color = "#ef4444"; // Rot bei Fehler
+            document.getElementById('stats-number').style.color = "#ef4444";
         });
 </script>
 </footer>
